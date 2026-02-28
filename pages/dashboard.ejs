@@ -1,0 +1,142 @@
+<%- include('partials/header') %>
+
+<div class="mb-4">
+  <h1 class="page-title">Tableau de <span class="accent">Bord</span></h1>
+  <p class="page-sub">Vue d'ensemble de toutes les tâches</p>
+</div>
+
+<% if (enRetard > 0) { %>
+<div class="alert-retard d-flex align-items-center gap-2 mb-4">
+  <i class="bi bi-exclamation-triangle-fill"></i>
+  <span><strong><%= enRetard %> tâche(s) en retard !</strong>
+    <a href="/" style="color:#c0504a;text-decoration:underline;margin-left:6px">Voir les tâches</a>
+  </span>
+</div>
+<% } %>
+
+<!-- STATS -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card stat-card stat-mauve">
+      <div class="stat-icon" style="color:var(--mauve)"><i class="bi bi-clipboard2-data"></i></div>
+      <div class="stat-num" style="color:var(--mauve)"><%= total %></div>
+      <div class="stat-label">Total des tâches</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card stat-card stat-green">
+      <div class="stat-icon" style="color:#5a9a5a"><i class="bi bi-check2-circle"></i></div>
+      <div class="stat-num" style="color:#5a9a5a"><%= terminees %></div>
+      <div class="stat-label">Terminées</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card stat-card stat-rose">
+      <div class="stat-icon" style="color:var(--rose)"><i class="bi bi-graph-up-arrow"></i></div>
+      <div class="stat-num" style="color:var(--rose)"><%= pourcentage %>%</div>
+      <div class="stat-label">Taux de complétion</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card stat-card stat-cream">
+      <div class="stat-icon" style="color:#c08030"><i class="bi bi-alarm"></i></div>
+      <div class="stat-num" style="color:#c08030"><%= enRetard %></div>
+      <div class="stat-label">En retard</div>
+    </div>
+  </div>
+</div>
+
+<!-- PROGRESSION -->
+<div class="card mb-4">
+  <div class="card-body p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <span class="section-title">Progression globale</span>
+      <span style="font-weight:700;color:var(--rose)"><%= pourcentage %>%</span>
+    </div>
+    <div class="prog-track">
+      <div class="prog-fill" style="width:<%= pourcentage %>%">
+        <% if (pourcentage > 8) { %><%= pourcentage %>%<% } %>
+      </div>
+    </div>
+    <div class="d-flex justify-content-between mt-2" style="font-size:0.75rem;color:var(--muted)">
+      <span>0%</span><span>100%</span>
+    </div>
+  </div>
+</div>
+
+<!-- RÉPARTITION -->
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-body p-4">
+        <p class="section-title">Par statut</p>
+
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="chip chip-afaire">À faire</span>
+          <strong style="color:var(--text)"><%= aFaire %></strong>
+        </div>
+        <div class="prog-track mb-3" style="height:6px">
+          <div style="width:<%= total > 0 ? Math.round(aFaire/total*100) : 0 %>%;background:var(--mauve);height:100%;border-radius:20px"></div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="chip chip-encours">En cours</span>
+          <strong style="color:var(--text)"><%= enCours %></strong>
+        </div>
+        <div class="prog-track mb-3" style="height:6px">
+          <div style="width:<%= total > 0 ? Math.round(enCours/total*100) : 0 %>%;background:var(--rose);height:100%;border-radius:20px"></div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="chip chip-terminee">Terminée</span>
+          <strong style="color:var(--text)"><%= terminees %></strong>
+        </div>
+        <div class="prog-track" style="height:6px">
+          <div style="width:<%= total > 0 ? Math.round(terminees/total*100) : 0 %>%;background:#80b880;height:100%;border-radius:20px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-body p-4">
+        <p class="section-title">Par priorité</p>
+
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="chip chip-haute">Haute</span>
+          <strong style="color:var(--text)"><%= haute %></strong>
+        </div>
+        <div class="prog-track mb-3" style="height:6px">
+          <div style="width:<%= total > 0 ? Math.round(haute/total*100) : 0 %>%;background:#e08080;height:100%;border-radius:20px"></div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="chip chip-moyenne">Moyenne</span>
+          <strong style="color:var(--text)"><%= moyenne %></strong>
+        </div>
+        <div class="prog-track mb-3" style="height:6px">
+          <div style="width:<%= total > 0 ? Math.round(moyenne/total*100) : 0 %>%;background:#e0b860;height:100%;border-radius:20px"></div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="chip chip-basse">Basse</span>
+          <strong style="color:var(--text)"><%= basse %></strong>
+        </div>
+        <div class="prog-track" style="height:6px">
+          <div style="width:<%= total > 0 ? Math.round(basse/total*100) : 0 %>%;background:#80b880;height:100%;border-radius:20px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="d-flex gap-2 flex-wrap">
+  <a href="/" class="btn btn-cream"><i class="bi bi-arrow-left me-1"></i>Retour aux tâches</a>
+  <a href="/ajouter" class="btn btn-rose"><i class="bi bi-plus-lg me-1"></i>Ajouter une tâche</a>
+  <% if (enRetard > 0) { %>
+  <a href="/" class="btn btn-danger-soft"><i class="bi bi-alarm me-1"></i>Voir les retards (<%= enRetard %>)</a>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

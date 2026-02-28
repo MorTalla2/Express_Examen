@@ -1,0 +1,124 @@
+<%- include('partials/header') %>
+
+<div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-2">
+  <div>
+    <h1 class="page-title">Liste des <span class="accent">Tâches</span></h1>
+    <p class="page-sub"><%= taches.length %> tâche(s) trouvée(s)</p>
+  </div>
+  <a href="/ajouter" class="btn btn-rose px-4 py-2">
+    <i class="bi bi-plus-lg me-1"></i>Nouvelle tâche
+  </a>
+</div>
+
+<% if (erreur === 'terminee') { %>
+<div class="alert-warning-soft d-flex align-items-center gap-2 mb-3">
+  <i class="bi bi-lock-fill"></i>
+  <span><strong>Impossible :</strong> Une tâche terminée ne peut plus être modifiée.</span>
+</div>
+<% } %>
+
+<% if (nbRetard > 0) { %>
+<div class="alert-retard d-flex align-items-center gap-2 mb-3">
+  <i class="bi bi-exclamation-triangle-fill"></i>
+  <span><strong><%= nbRetard %> tâche(s) en retard !</strong> Leurs dates limites sont dépassées.</span>
+</div>
+<% } %>
+
+<div class="filter-card mb-4">
+  <form method="GET" action="/" class="row g-3 align-items-end">
+    <div class="col-12 col-md-4">
+      <label class="form-label">Recherche</label>
+      <input type="text" name="search" class="form-control" placeholder="Titre ou description..." value="<%= search %>">
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label">Statut</label>
+      <select name="statut" class="form-select">
+        <option value="">Tous</option>
+        <option value="à faire"  <%= statut === 'à faire'  ? 'selected' : '' %>>À faire</option>
+        <option value="en cours" <%= statut === 'en cours' ? 'selected' : '' %>>En cours</option>
+        <option value="terminée" <%= statut === 'terminée' ? 'selected' : '' %>>Terminée</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label">Priorité</label>
+      <select name="priorite" class="form-select">
+        <option value="">Toutes</option>
+        <option value="haute"   <%= priorite === 'haute'   ? 'selected' : '' %>>🔴 Haute</option>
+        <option value="moyenne" <%= priorite === 'moyenne' ? 'selected' : '' %>>🟡 Moyenne</option>
+        <option value="basse"   <%= priorite === 'basse'   ? 'selected' : '' %>>🟢 Basse</option>
+      </select>
+    </div>
+    <div class="col-12 col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-rose w-100">Filtrer</button>
+      <a href="/" class="btn btn-cream" title="Réinitialiser"><i class="bi bi-x-lg"></i></a>
+    </div>
+  </form>
+</div>
+
+<% if (taches.length === 0) { %>
+<div class="card">
+  <div class="empty-state">
+    <div class="empty-icon"><i class="bi bi-inbox"></i></div>
+    <p class="fw-semibold mb-1">Aucune tâche trouvée</p>
+    <p class="mb-3" style="font-size:0.85rem">Modifiez vos filtres ou ajoutez une nouvelle tâche.</p>
+    <a href="/ajouter" class="btn btn-rose px-4"><i class="bi bi-plus-lg me-1"></i>Ajouter</a>
+  </div>
+</div>
+<% } %>
+
+<div class="d-grid gap-3">
+<% taches.forEach(function(t, i) { %>
+<div class="card task-card prio-<%= t.priorite %> <%= t.enRetard ? 'card-retard' : '' %>">
+  <div class="card-body py-3 px-4">
+    <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+      <div class="flex-grow-1">
+
+        <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+          <span class="task-titre"><%= t.titre %></span>
+          <% if (t.statut === 'à faire') { %>
+            <span class="chip chip-afaire"><i class="bi bi-bookmark"></i> À faire</span>
+          <% } else if (t.statut === 'en cours') { %>
+            <span class="chip chip-encours"><i class="bi bi-arrow-repeat"></i> En cours</span>
+          <% } else { %>
+            <span class="chip chip-terminee"><i class="bi bi-check2"></i> Terminée</span>
+          <% } %>
+          <span class="chip chip-<%= t.priorite %>"><%= t.priorite %></span>
+          <% if (t.enRetard) { %>
+            <span class="chip chip-retard"><i class="bi bi-alarm-fill"></i> Retard</span>
+          <% } %>
+        </div>
+
+        <% if (t.description) { %><p class="task-desc"><%= t.description %></p><% } %>
+
+        <div class="task-meta">
+          <span><i class="bi bi-person me-1"></i><%= t.responsable_prenom %> <%= t.responsable_nom %></span>
+          <span><i class="bi bi-calendar me-1"></i>Créée : <%= t.date_creation ? new Date(t.date_creation).toLocaleDateString('fr-FR') : '—' %></span>
+          <span class="<%= t.enRetard ? 'meta-retard' : '' %>">
+            <i class="bi bi-calendar-x me-1"></i>Limite : <%= t.date_limite ? new Date(t.date_limite).toLocaleDateString('fr-FR') : '—' %>
+          </span>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2 flex-wrap align-items-start mt-1">
+        <% if (t.statut === 'à faire') { %>
+          <a href="/statut/<%= t.id %>" class="btn btn-cream btn-sm"><i class="bi bi-play-fill me-1"></i>Démarrer</a>
+        <% } else if (t.statut === 'en cours') { %>
+          <a href="/statut/<%= t.id %>" class="btn btn-mauve btn-sm"><i class="bi bi-check2 me-1"></i>Terminer</a>
+        <% } %>
+        <% if (t.statut !== 'terminée') { %>
+          <a href="/modifier/<%= t.id %>" class="btn btn-outline-rose btn-sm"><i class="bi bi-pencil"></i></a>
+        <% } else { %>
+          <button class="btn btn-cream btn-sm" disabled><i class="bi bi-lock"></i></button>
+        <% } %>
+        <a href="/supprimer/<%= t.id %>" class="btn btn-danger-soft btn-sm"
+           onclick="return confirm('Supprimer « <%= t.titre %> » ?')">
+          <i class="bi bi-trash3"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+<% }); %>
+</div>
+
+<%- include('partials/footer') %>
